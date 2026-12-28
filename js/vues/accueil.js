@@ -1,5 +1,5 @@
 import { ecartJours } from '../dates.js';
-import { derniereSortie, etageres, presentes, proposer } from '../regles.js';
+import { derniereSortie, etageres, presentes, proposer, rappelSauvegarde } from '../regles.js';
 import { h, icone, image, pluriel } from '../dom.js';
 
 const ETAGERES = [['jamais', 'Pas encore sorties'], ['endormies', 'Endormies depuis un mois'], ['mois', 'Sorties ce mois-ci'], ['semaine', 'Sorties cette semaine']];
@@ -47,16 +47,28 @@ function rangee(app, tasses) {
     h('a', { class: 'etiquette', href: `#tasse/${t.id}` }, t.nom))));
 }
 
+function bienvenue(app) {
+  const ouvrir = async () => { if (await app.agir([{ table: 'meta', mettre: { ...app.etat.meta, accueilVu: true } }])) app.rafraichir(); };
+  return h('section', { class: 'bienvenue' }, icone('tasse'), h('p', {}, app.etat.meta.motAccueil),
+    h('button', { type: 'button', onclick: ouvrir }, 'Ouvrir le placard'));
+}
+
 export function afficher(racine, app) {
+  if (!app.etat.meta.accueilVu) { racine.append(bienvenue(app)); return; }
   const nombre = presentes(app.etat).length;
   if (!nombre) {
     racine.append(h('section', { class: 'vide' }, icone('tasse'), h('h1', {}, 'Ton placard est vide'),
       h('p', {}, 'Prends tes tasses en photo pour les ranger ici.'),
-      h('a', { class: 'bouton plein', href: '#ajout' }, 'Ajouter une tasse')));
+      h('a', { class: 'bouton plein', href: '#ajout' }, 'Ajouter une tasse'),
+      h('a', { class: 'bouton', href: '#reglages' }, 'Charger un placard')));
     return;
   }
   const rangs = etageres(app.etat, app.jour());
-  racine.append(proposition(app), h('div', { class: 'placard' },
+  racine.append(
+    h('a', { class: 'acces', href: '#reglages', 'aria-label': 'Sauvegarde' }, icone('reglages')),
+    proposition(app),
+    rappelSauvegarde(app.etat, app.jour()) && h('p', { class: 'rappel' }, 'Ton placard n’est plus à l’abri depuis un mois. ', h('a', { href: '#reglages' }, 'Le sauvegarder')) || '',
+    h('div', { class: 'placard' },
     h('header', {},
       h('div', {}, h('h2', {}, 'Ou dans le placard'), h('p', { class: 'compteur' }, pluriel(nombre, 'tasse'))),
       h('a', { class: 'bouton', href: '#ajout' }, icone('plus'), 'Ajouter')),

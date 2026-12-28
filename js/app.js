@@ -4,10 +4,11 @@ import { h } from './dom.js';
 import * as accueil from './vues/accueil.js';
 import * as ajout from './vues/ajout.js';
 import * as fiche from './vues/fiche.js';
+import * as reglages from './vues/reglages.js';
 import * as stats from './vues/stats.js';
 import * as tri from './vues/tri.js';
 
-const VUES = { placard: accueil, ajout, tasse: fiche, stats, tri };
+const VUES = { placard: accueil, ajout, tasse: fiche, stats, tri, reglages };
 const ONGLETS = ['stats', 'tri'];
 const vue = document.getElementById('vue');
 const zoneMessage = document.getElementById('message');

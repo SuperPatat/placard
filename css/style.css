@@ -111,3 +111,21 @@ input[type=text], input[type=date], textarea { min-height: 48px; width: 100%; mi
 .candidate > div { padding-bottom: 12px; min-width: 0; overflow-wrap: anywhere; }
 .candidate p { font-size: 16px; }
 .tri .choix { padding: 0 20px; grid-template-columns: 1fr 1fr; }
+
+.acces { position: absolute; z-index: 1; top: calc(16px + env(safe-area-inset-top)); right: max(10px, 50% - 250px); width: 48px; height: 48px; display: grid; place-items: center; color: var(--encre); font-size: 22px; }
+.acces:focus-visible { outline-color: var(--encre); }
+.proposition h1 { padding-right: 44px; }
+.rappel { padding: 14px 20px; background: var(--encre); }
+.rappel a { display: inline-block; padding: 10px 0; color: var(--jaune); font-weight: 600; }
+.bloc { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; border-top: 1px solid var(--ombre); }
+summary { font-size: 18px; font-weight: 600; min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--jaune); }
+details.bloc { display: block; }
+details.bloc > * + * { margin-top: 12px; }
+textarea { padding: 12px 14px; resize: vertical; line-height: 1.4; }
+button:disabled { opacity: .5; cursor: default; }
+.bienvenue { position: fixed; inset: 0; z-index: 4; overflow: auto; padding: 32px 28px; display: flex; flex-direction: column; justify-content: safe center; gap: 28px; background: var(--jaune); color: var(--encre); }
+.bienvenue .icone { width: 110px; height: 110px; }
+.bienvenue p { font-size: 26px; line-height: 1.3; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+.bienvenue button { min-height: 56px; background: var(--encre); color: #fff; border-color: var(--encre); flex-shrink: 0; }
+.bienvenue :focus-visible { outline-color: var(--encre); }
+body:has(.bienvenue) #menu { display: none; }
