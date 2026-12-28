@@ -50,10 +50,14 @@ test('restaurer sur un placard plein demande confirmation', async () => {
 test('un fichier abîmé laisse le placard intact', async () => {
   const page = await ouvrir(nav, `${site.url}#reglages`, { etat: plein() });
   const { chemin } = await telecharger(page, 'Sauvegarder mon placard');
+  await page.getByText('Placard sauvegardé.').waitFor(); // sinon ce message peut recouvrir le suivant
   const bon = await readFile(chemin, 'utf8');
   for (const mauvais of ['n’importe quoi', bon.slice(0, -40)]) {
     await page.getByLabel('Choisir un fichier').setInputFiles(fichier(mauvais));
-    await page.getByText('Ce fichier n’est pas une sauvegarde du placard.').waitFor();
+    const refuse = page.getByText('Ce fichier n’est pas une sauvegarde du placard.');
+    await refuse.waitFor();
+    await page.clock.fastForward(8100);
+    await refuse.waitFor({ state: 'hidden' });
   }
   await recharger(page);
   const e = await lire(page);
