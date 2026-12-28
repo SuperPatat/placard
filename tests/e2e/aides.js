@@ -56,4 +56,21 @@ export async function attendre(condition, quoi, delai = 10000) {
     await new Promise((ok) => setTimeout(ok, 50));
   }
 }
+/** Un appui humain : assez loin du précédent pour ne pas passer pour un double appui. */
+export async function taper(cible) {
+  await cible.page().clock.fastForward(700);
+  await cible.click();
+}
+/** Deux appuis du doigt au même endroit, à 150 ms d'écart. */
+export async function doubleAppui(cible) {
+  const page = cible.page();
+  await page.clock.fastForward(8200); // le message précédent ne recouvre plus rien
+  await cible.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  const b = await cible.boundingBox();
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(150);
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(250);
+}
 export const etagere = (page, titre) => page.locator('section.etagere', { has: page.getByRole('heading', { name: titre }) });

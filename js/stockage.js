@@ -6,15 +6,31 @@ function ouvrir() {
   base ??= new Promise((ok, ko) => {
     const demande = indexedDB.open('placard', 1);
     demande.onupgradeneeded = () => TABLES.forEach((t) => demande.result.createObjectStore(t, { keyPath: 'id' }));
-    demande.onsuccess = () => ok(demande.result);
+    demande.onsuccess = () => {
+      const oublier = () => { base = undefined; };
+      demande.result.onclose = oublier;
+      demande.result.onversionchange = () => { demande.result.close(); oublier(); };
+      ok(demande.result);
+    };
     demande.onerror = () => { base = undefined; ko(demande.error); };
   });
   return base;
 }
 
+/** Le navigateur peut fermer la base dans notre dos : on la rouvre une fois. */
+async function commencer(mode) {
+  try {
+    return (await ouvrir()).transaction(TABLES, mode);
+  } catch (e) {
+    if (e.name !== 'InvalidStateError') throw e;
+    base = undefined;
+    return (await ouvrir()).transaction(TABLES, mode);
+  }
+}
+
 /** Tout passe ou rien ne passe. */
 async function transaction(mode, travail) {
-  const tx = (await ouvrir()).transaction(TABLES, mode);
+  const tx = await commencer(mode);
   return new Promise((ok, ko) => {
     let resultat;
     tx.oncomplete = () => ok(resultat);

@@ -1,10 +1,9 @@
 import { ajouterJours } from '../dates.js';
 import { estPresente, nettoyerNom, remettre, retirer } from '../regles.js';
 import { preparerPhoto } from '../photos.js';
-import { h, image, pluriel } from '../dom.js';
+import { enLettres, h, image, pluriel } from '../dom.js';
 import { champPhoto, retour } from './ajout.js';
 
-const enLettres = (jour) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${jour}T00:00:00Z`));
 const PREMIERES = 10;
 
 export function afficher(racine, app, id) {
@@ -12,22 +11,38 @@ export function afficher(racine, app, id) {
   if (!tasse) { location.replace('#placard'); return; }
   const sorties = app.etat.sorties.filter((s) => s.tasseId === id).sort((a, b) => (a.jour < b.jour ? 1 : -1));
 
+  const courante = () => app.etat.tasses.find((t) => t.id === id);
   async function faire(operations, texte, annulation) {
     if (!await app.agir(operations)) return;
     app.rafraichir();
     app.message(texte, annulation && (async () => { if (await app.agir(annulation)) app.rafraichir(); }));
   }
-  const changer = (nouvelle) => [{ table: 'tasses', mettre: nouvelle }];
+  /** `changement` rend les seuls champs à changer. L'écran n'est refait que si `refaire` le demande. */
+  async function changer(changement, texte, refaire = app.rafraichir) {
+    let avant;
+    const fait = await app.modifier(id, (t) => {
+      const champs = changement(t);
+      avant = Object.fromEntries(Object.keys(champs).map((c) => [c, t[c]]));
+      return { ...t, ...champs };
+    });
+    if (!fait) return;
+    refaire();
+    app.message(texte, async () => { if (await app.modifier(id, (t) => ({ ...t, ...avant }))) app.rafraichir(); });
+  }
 
   function renommer(e) {
     const nom = nettoyerNom(e.target.value);
-    if (nom !== tasse.nom) faire(changer({ ...tasse, nom }), 'Nom enregistré.', changer(tasse));
+    e.target.value = nom;
+    // Sans refaire l'écran : le bouton que le doigt est en train de toucher doit rester en place.
+    if (nom !== courante().nom) changer(() => ({ nom }), 'Nom enregistré.', () => {});
   }
+  const portrait = h('div', { class: 'portrait' }, image(tasse));
   async function changerPhoto([fichier]) {
     let photo;
     try { photo = await preparerPhoto(fichier); } catch { app.message(`Illisible : ${fichier.name}. Essaie avec une photo JPEG.`); return; }
-    faire(changer({ ...tasse, photo }), 'Photo changée.', changer(tasse));
+    changer(() => ({ photo }), 'Photo changée.', () => portrait.replaceChildren(image(courante())));
   }
+  const deplacer = (action, texte) => changer((t) => ({ presences: action(t, app.jour()).presences }), texte);
   function ajouter(e) {
     e.preventDefault();
     const jour = e.target.elements.jour.value;
@@ -43,7 +58,7 @@ export function afficher(racine, app, id) {
   const suite = sorties.length > PREMIERES && h('button', { type: 'button', onclick: (e) => { liste.append(...sorties.slice(PREMIERES).map(ligne)); e.target.remove(); } }, 'Voir les plus anciens');
 
   racine.append(h('section', { class: 'page fiche' }, retour(),
-    h('div', { class: 'portrait' }, image(tasse)),
+    portrait,
     champPhoto('Changer la photo', {}, changerPhoto),
     h('label', { class: 'champ' }, 'Nom', h('input', { type: 'text', maxlength: 40, autocomplete: 'off', value: tasse.nom, onchange: renommer, onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } })),
     h('h2', {}, sorties.length ? pluriel(sorties.length, 'thé') : 'Pas encore de thé'),
@@ -54,7 +69,7 @@ export function afficher(racine, app, id) {
         h('input', { type: 'date', name: 'jour', max: app.jour(), value: ajouterJours(app.jour(), -1), 'aria-label': 'Date du thé' }),
         h('button', { type: 'submit' }, 'Ajouter ce thé'))),
     estPresente(tasse)
-      ? h('button', { type: 'button', class: 'large', onclick: () => faire(changer(retirer(tasse, app.jour())), `${tasse.nom} a quitté le placard.`, changer(tasse)) }, 'Retirer du placard')
+      ? h('button', { type: 'button', class: 'large', onclick: () => deplacer(retirer, 'Tasse retirée du placard.') }, 'Retirer du placard')
       : h('div', { class: 'partie' }, h('p', {}, 'Cette tasse a quitté le placard. Son historique est gardé.'),
-        h('button', { type: 'button', class: 'plein large', onclick: () => faire(changer(remettre(tasse, app.jour())), `${tasse.nom} est de retour.`, changer(tasse)) }, 'Remettre dans le placard'))));
+        h('button', { type: 'button', class: 'plein large', onclick: () => deplacer(remettre, 'La tasse est de retour.') }, 'Remettre dans le placard'))));
 }

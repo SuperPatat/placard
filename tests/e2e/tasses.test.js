@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { servir, lancer, ouvrir, lire, recharger, etagere } from './aides.js';
+import { servir, lancer, ouvrir, lire, recharger, etagere, taper } from './aides.js';
 import { tasse, sortie, etat } from '../unit/aides.js';
 
 let site, nav;
@@ -13,10 +13,10 @@ const compteur = (page, texte) => page.locator('.compteur').getByText(texte, { e
 test('ajouter une tasse fait passer le compteur de 31 à 32', async () => {
   const page = await ouvrir(nav, site.url, { etat: etat({ tasses: [...Array(31)].map((_, i) => tasse(`T${i}`)), sorties: [...Array(31)].map((_, i) => sortie(`T${i}`, '2027-06-29')) }) });
   await compteur(page, '31 tasses');
-  await page.getByRole('link', { name: 'Ajouter' }).click();
+  await taper(page.getByRole('link', { name: 'Ajouter' }));
   await page.getByLabel('Choisir des photos').setInputFiles(img('grande.jpg'));
   await page.getByLabel('Nom de la tasse 1').fill('Toute neuve');
-  await page.getByRole('button', { name: 'Ranger dans le placard' }).click();
+  await taper(page.getByRole('button', { name: 'Ranger dans le placard' }));
   await compteur(page, '32 tasses');
   await recharger(page);
   await etagere(page, 'Pas encore sorties').getByText('Toute neuve').waitFor();
@@ -32,7 +32,7 @@ test('une photo illisible n’arrête pas les autres et est nommée', async () =
   await page.getByText('IMG_2.heic').waitFor();
   await page.getByLabel('Nom de la tasse 2').waitFor();
   assert.equal(await page.getByLabel(/Nom de la tasse/).count(), 2);
-  await page.getByRole('button', { name: 'Ranger dans le placard' }).click();
+  await taper(page.getByRole('button', { name: 'Ranger dans le placard' }));
   await compteur(page, '2 tasses');
   assert.deepEqual((await lire(page)).tasses.map((t) => t.nom), ['Sans nom', 'Sans nom']);
 });
@@ -55,14 +55,14 @@ test('une photo ajoutée par erreur peut être enlevée avant de ranger', async 
   const page = await ouvrir(nav, `${site.url}#ajout`);
   await page.getByLabel('Choisir des photos').setInputFiles([img('grande.jpg'), img('tournee.jpg')]);
   await page.getByLabel('Nom de la tasse 2').fill('Gardée');
-  await page.getByRole('button', { name: 'Enlever la photo 1' }).click();
+  await taper(page.getByRole('button', { name: 'Enlever la photo 1' }));
   assert.equal(await page.getByLabel('Nom de la tasse 1').inputValue(), 'Gardée');
 });
 
 const deux = () => etat({ tasses: [tasse('Bleue'), tasse('Rouge')], sorties: [sortie('Bleue', '2027-06-01')] });
 const fiche = async (nom) => {
   const page = await ouvrir(nav, site.url, { etat: deux() });
-  await page.locator('.placard').getByRole('link', { name: nom, exact: true }).click();
+  await taper(page.locator('.placard').getByRole('link', { name: nom, exact: true }));
   await page.getByLabel('Nom', { exact: true }).waitFor();
   return page;
 };
@@ -72,9 +72,9 @@ test('la fiche renomme, ajoute un thé oublié et en supprime un', async () => {
   await page.getByLabel('Nom', { exact: true }).press('Enter');
   await page.getByText('Nom enregistré').waitFor();
   await page.getByLabel('Date du thé').fill('2027-06-29');
-  await page.getByRole('button', { name: 'Ajouter ce thé' }).click();
+  await taper(page.getByRole('button', { name: 'Ajouter ce thé' }));
   await page.getByText('mardi 29 juin 2027').waitFor();
-  await page.getByRole('button', { name: 'Supprimer le thé du mardi 1 juin 2027' }).click();
+  await taper(page.getByRole('button', { name: 'Supprimer le thé du mardi 1 juin 2027' }));
   await page.getByText('mardi 1 juin 2027').waitFor({ state: 'hidden' });
   await recharger(page);
   assert.equal(await page.getByLabel('Nom', { exact: true }).inputValue(), 'Azur');
@@ -83,7 +83,7 @@ test('la fiche renomme, ajoute un thé oublié et en supprime un', async () => {
 test('la fiche refuse un thé dans le futur', async () => {
   const page = await fiche('Bleue');
   await page.getByLabel('Date du thé').fill('2027-07-02');
-  await page.getByRole('button', { name: 'Ajouter ce thé' }).click();
+  await taper(page.getByRole('button', { name: 'Ajouter ce thé' }));
   await page.getByText('Choisis une date, aujourd’hui au plus tard.').waitFor();
   assert.equal((await lire(page)).sorties.length, 1);
 });
@@ -95,13 +95,13 @@ test('changer la photo depuis la fiche', async () => {
 });
 test('retirer puis remettre une tasse suit le compteur et garde l’historique', async () => {
   const page = await fiche('Bleue');
-  await page.getByRole('button', { name: 'Retirer du placard' }).click();
+  await taper(page.getByRole('button', { name: 'Retirer du placard' }));
   await page.getByRole('button', { name: 'Remettre dans le placard' }).waitFor();
-  await page.getByRole('link', { name: 'Retour au placard' }).click();
+  await taper(page.getByRole('link', { name: 'Retour au placard' }));
   await compteur(page, '1 tasse');
   await page.goto(`${site.url}#tasse/Bleue`);
-  await page.getByRole('button', { name: 'Remettre dans le placard' }).click();
-  await page.getByRole('link', { name: 'Retour au placard' }).click();
+  await taper(page.getByRole('button', { name: 'Remettre dans le placard' }));
+  await taper(page.getByRole('link', { name: 'Retour au placard' }));
   await compteur(page, '2 tasses');
   assert.equal((await lire(page)).sorties.length, 1);
 });

@@ -1,11 +1,10 @@
 import { decaler, periode, statsPeriode } from '../stats.js';
-import { h, icone, image, pluriel } from '../dom.js';
+import { enLettres, h, icone, image, pluriel } from '../dom.js';
 
 let choisie = { type: 'semaine', recul: 0 };
 
-const format = (jour, options) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...options }).format(new Date(`${jour}T00:00:00Z`));
-const intitule = (p) => (p.type === 'mois' ? format(p.debut, { month: 'long', year: 'numeric' })
-  : `${format(p.debut, { day: 'numeric', month: 'short' })} au ${format(p.fin, { day: 'numeric', month: 'short', year: 'numeric' })}`);
+const intitule = (p) => (p.type === 'mois' ? enLettres(p.debut, { month: 'long', year: 'numeric' })
+  : `${enLettres(p.debut, { day: 'numeric', month: 'short' })} au ${enLettres(p.fin, { day: 'numeric', month: 'short', year: 'numeric' })}`);
 
 export function afficher(racine, app) {
   const p = decaler(periode(choisie.type, app.jour()), -choisie.recul);
@@ -17,8 +16,8 @@ export function afficher(racine, app) {
   const minis = [...s.tasses].sort((a, b) => s.sorties.has(a.id) - s.sorties.has(b.id));
 
   racine.append(h('section', { class: 'page stats' },
-    h('div', { class: 'onglets' }, onglet('semaine', 'Semaine'), onglet('mois', 'Mois')),
-    h('div', { class: 'periode' },
+    h('div', { class: 'onglets', 'data-libre': true }, onglet('semaine', 'Semaine'), onglet('mois', 'Mois')),
+    h('div', { class: 'periode', 'data-libre': true },
       h('button', { type: 'button', 'aria-label': 'Période précédente', onclick: choisir({ ...choisie, recul: choisie.recul + 1 }) }, icone('retour')),
       h('p', {}, intitule(p)),
       h('button', { type: 'button', 'aria-label': 'Période suivante', disabled: choisie.recul === 0, onclick: choisir({ ...choisie, recul: choisie.recul - 1 }) }, icone('suivant'))),

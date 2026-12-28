@@ -19,15 +19,14 @@ function proposition(app) {
 
   const avant = etat.meta;
   if (avant.proposition?.jour !== jour || avant.proposition.tasseId !== tasse.id) {
-    app.agir([{ table: 'meta', mettre: { ...avant, proposition: { jour, tasseId: tasse.id } } }]);
+    app.agir((e) => [{ table: 'meta', mettre: { ...e.meta, proposition: { jour, tasseId: tasse.id } } }]);
   }
   async function refuser() {
     const refus = { id: `${tasse.id}|${jour}`, tasseId: tasse.id, jour };
     if (!await app.agir([{ table: 'refus', mettre: refus }])) return;
     app.rafraichir();
     app.message(`${tasse.nom}, pas aujourd’hui.`, async () => {
-      const meta = { ...app.etat.meta, proposition: { jour, tasseId: tasse.id } };
-      if (await app.agir([{ table: 'refus', oter: refus.id }, { table: 'meta', mettre: meta }])) app.rafraichir();
+      if (await app.agir((e) => [{ table: 'refus', oter: refus.id }, { table: 'meta', mettre: { ...e.meta, proposition: refus } }])) app.rafraichir();
     });
   }
   const dejaUn = etat.sorties.some((s) => s.jour === jour);
@@ -48,7 +47,7 @@ function rangee(app, tasses) {
 }
 
 function bienvenue(app) {
-  const ouvrir = async () => { if (await app.agir([{ table: 'meta', mettre: { ...app.etat.meta, accueilVu: true } }])) app.rafraichir(); };
+  const ouvrir = async () => { if (await app.agir((e) => [{ table: 'meta', mettre: { ...e.meta, accueilVu: true } }])) app.rafraichir(); };
   return h('section', { class: 'bienvenue' }, icone('tasse'), h('p', {}, app.etat.meta.motAccueil),
     h('button', { type: 'button', onclick: ouvrir }, 'Ouvrir le placard'));
 }

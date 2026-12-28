@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { servir, lancer, ouvrir, lire, recharger, etagere, attendre } from './aides.js';
+import { servir, lancer, ouvrir, lire, recharger, etagere, attendre, taper } from './aides.js';
 import { tasse, sortie, etat } from '../unit/aides.js';
 
 let site, nav;
@@ -14,7 +14,7 @@ const noter = (page, nom) => placard(page).getByRole('button', { name: `Noter ${
 test('toucher une tasse la note pour de bon', async () => {
   const page = await ouvrir(nav, site.url, { etat: trois() });
   await etagere(page, 'Endormies depuis un mois').getByText('Bleue').waitFor();
-  await noter(page, 'Bleue').click();
+  await taper(noter(page, 'Bleue'));
   await page.getByText('Bleue, noté !').waitFor();
   await recharger(page);
   await etagere(page, 'Sorties cette semaine').getByText('Bleue').waitFor();
@@ -23,15 +23,15 @@ test('toucher une tasse la note pour de bon', async () => {
 });
 test('Annuler efface le thé', async () => {
   const page = await ouvrir(nav, site.url, { etat: trois() });
-  await page.getByRole('button', { name: 'Je la prends' }).click();
+  await taper(page.getByRole('button', { name: 'Je la prends' }));
   await page.getByText('Bleue, noté !').waitFor();
-  await page.getByRole('button', { name: 'Annuler' }).click();
+  await taper(page.getByRole('button', { name: 'Annuler' }));
   await etagere(page, 'Endormies depuis un mois').getByText('Bleue').waitFor();
   assert.equal((await lire(page)).sorties.length, 3);
 });
 test('le message d’annulation disparaît après 8 secondes', async () => {
   const page = await ouvrir(nav, site.url, { etat: trois() });
-  await noter(page, 'Rouge').click();
+  await taper(noter(page, 'Rouge'));
   await page.getByText('Rouge, noté !').waitFor();
   await page.clock.fastForward(8100);
   await page.getByText('Rouge, noté !').waitFor({ state: 'hidden' });
@@ -43,7 +43,7 @@ test('un double appui ne compte qu’un thé, deux thés espacés en comptent de
   await page.waitForTimeout(200);
   assert.equal((await lire(page)).sorties.length, 4);
   await page.clock.fastForward(3000);
-  await noter(page, 'Rouge').click();
+  await taper(noter(page, 'Rouge'));
   await attendre(async () => (await lire(page)).sorties.length === 5, '5 sorties');
 });
 test('« Une autre » refuse la tasse pour la journée', async () => {
@@ -51,7 +51,7 @@ test('« Une autre » refuse la tasse pour la journée', async () => {
   const heros = page.locator('.proposition');
   for (const nom of ['Bleue', 'Rouge', 'Verte']) {
     await heros.getByText(nom, { exact: true }).waitFor();
-    await heros.getByRole('button', { name: 'Une autre' }).click();
+    await taper(heros.getByRole('button', { name: 'Une autre' }));
   }
   await heros.getByText('Tu as fait le tour pour aujourd’hui.').waitFor();
   await recharger(page);
@@ -66,12 +66,12 @@ test('la tasse du jour reste la même après rechargement', async () => {
 });
 test('au réveil le lendemain, l’accueil est à jour', async () => {
   const page = await ouvrir(nav, site.url, { heure: '2027-06-30T23:50:00', etat: trois() });
-  await page.locator('.proposition').getByRole('button', { name: 'Une autre' }).click();
+  await taper(page.locator('.proposition').getByRole('button', { name: 'Une autre' }));
   await page.locator('.proposition').getByText('Rouge', { exact: true }).waitFor();
   await page.clock.setSystemTime(new Date('2027-07-01T00:10:00+02:00'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.locator('.proposition').getByText('Bleue', { exact: true }).waitFor();
-  await noter(page, 'Verte').click();
+  await taper(noter(page, 'Verte'));
   await page.getByText('Verte, noté !').waitFor();
   assert.equal((await lire(page)).sorties.filter((s) => s.jour === '2027-07-01').length, 1);
 });
@@ -95,7 +95,7 @@ test('le compteur s’accorde', async () => {
 test('si l’écriture échoue, rien n’est noté et c’est dit', async () => {
   const page = await ouvrir(nav, site.url, { etat: trois() });
   await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('plein', 'QuotaExceededError'); }; });
-  await noter(page, 'Bleue').click();
+  await taper(noter(page, 'Bleue'));
   await page.getByText('n’a pas pu être enregistré').waitFor();
   await etagere(page, 'Endormies depuis un mois').getByText('Bleue').waitFor();
 });

@@ -44,12 +44,12 @@ export async function exporter(etat, { jour, sansHistorique = false, motAccueil 
   });
 }
 
-/** Vérifie tout le fichier avant de rendre un état : l'appelant peut remplacer sans risque. */
+/** Vérifie tout le fichier avant de rendre un état (et `exporteLe`) : l'appelant peut remplacer sans risque. */
 export async function importer(texte, jour) {
   let f;
   try { f = JSON.parse(texte); } catch { exiger(false); }
   exiger(f && f.format === 'placard' && f.version === 1);
-  exiger([f.tasses, f.sorties, f.refus].every(Array.isArray));
+  exiger([f.tasses, f.sorties, f.refus].every(Array.isArray) && estJour(f.exporteLe));
   const ids = new Set();
   const tasses = f.tasses.map((t) => {
     exiger(estTexte(t?.id) && !ids.has(t.id) && estTexte(t.nom));
@@ -69,7 +69,7 @@ export async function importer(texte, jour) {
   });
   const motAccueil = typeof f.motAccueil === 'string' ? f.motAccueil : '';
   return {
-    tasses, sorties: lignes(f.sorties), refus: lignes(f.refus),
+    exporteLe: f.exporteLe, tasses, sorties: lignes(f.sorties), refus: lignes(f.refus),
     meta: { proposition: null, derniereSauvegarde: jour, premierJour: jour, motAccueil, accueilVu: !motAccueil },
   };
 }

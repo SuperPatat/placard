@@ -7,10 +7,10 @@ export function afficher(racine, app) {
   const liste = candidates(app.etat, app.jour());
   const parties = app.etat.tasses.filter((t) => !estPresente(t));
 
-  async function decider(tasse, nouvelle, texte) {
-    if (!await app.agir([{ table: 'tasses', mettre: nouvelle }])) return;
+  async function decider({ id, gardeeLe, presences }, changement, texte) {
+    if (!await app.modifier(id, changement)) return;
     app.rafraichir();
-    app.message(texte, async () => { if (await app.agir([{ table: 'tasses', mettre: tasse }])) app.rafraichir(); });
+    app.message(texte, async () => { if (await app.modifier(id, (t) => ({ ...t, gardeeLe, presences }))) app.rafraichir(); });
   }
 
   racine.append(h('section', { class: 'tri' },
@@ -25,8 +25,8 @@ export function afficher(racine, app) {
         h('p', {}, `Endormie depuis ${joursEndormie} jours`),
         h('p', {}, `Refusée ${nbRefus} fois`))),
       h('div', { class: 'choix' },
-        h('button', { type: 'button', class: 'plein', onclick: () => decider(tasse, { ...tasse, gardeeLe: app.jour() }, 'Gardée. On n’en reparle pas avant deux mois.') }, 'Je la garde'),
-        h('button', { type: 'button', onclick: () => decider(tasse, retirer(tasse, app.jour()), `${tasse.nom} a quitté le placard.`) }, 'Je m’en sépare')))),
+        h('button', { type: 'button', class: 'plein', onclick: () => decider(tasse, (t) => ({ ...t, gardeeLe: app.jour() }), 'Gardée. On n’en reparle pas avant deux mois.') }, 'Je la garde'),
+        h('button', { type: 'button', onclick: () => decider(tasse, (t) => retirer(t, app.jour()), `${tasse.nom} a quitté le placard.`) }, 'Je m’en sépare')))),
     parties.length > 0 && h('div', { class: 'retirees' }, h('h2', {}, pluriel(parties.length, 'tasse partie', 'tasses parties')),
       h('ul', { class: 'top' }, parties.map((t) => h('li', {}, image(t), h('a', { href: `#tasse/${t.id}` }, t.nom)))))));
 }

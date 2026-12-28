@@ -39,4 +39,6 @@ export function adressePhoto(blob) {
 export const image = (tasse) => h('span', { class: 'photo' },
   tasse.photo ? h('img', { src: adressePhoto(tasse.photo), alt: '', draggable: 'false' }) : icone('tasse'));
 
+export const enLettres = (jour, options = { dateStyle: 'full' }) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...options }).format(new Date(`${jour}T00:00:00Z`));
+
 export const pluriel = (n, un, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`;

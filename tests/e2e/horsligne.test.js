@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { servir, lancer, ouvrir, lire, recharger, attendre } from './aides.js';
+import { servir, lancer, ouvrir, lire, recharger, attendre, taper } from './aides.js';
 import { tasse, etat } from '../unit/aides.js';
 
 const RACINE = new URL('../../', import.meta.url);
@@ -28,7 +28,7 @@ test('sans réseau, l’appli s’ouvre et note un thé, sans rien demander aill
   await recharger(page);
   site.fermer();
   await recharger(page);
-  await page.getByRole('button', { name: 'Je la prends' }).click();
+  await taper(page.getByRole('button', { name: 'Je la prends' }));
   await page.getByText('Bleue, noté !').waitFor();
   for (const vue of ['stats', 'tri', 'ajout', 'reglages', 'tasse/Bleue', 'placard']) {
     await page.goto(`${site.url}#${vue}`);
