@@ -1,0 +1,51 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const RACINE = fileURLToPath(new URL('../..', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+
+/** Sert l'appli sous /placard/, comme GitHub Pages. `remplacer` permet de simuler une nouvelle version. */
+export async function servir(remplacer = {}) {
+  const serveur = http.createServer(async (req, res) => {
+    const chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const fichier = chemin === '/placard/' ? 'index.html' : normalize(chemin.replace(/^\/placard\//, ''));
+    try {
+      if (!chemin.startsWith('/placard/') || fichier.startsWith('..')) throw new Error('hors du site');
+      let corps = await readFile(join(RACINE, fichier));
+      if (remplacer[fichier]) corps = remplacer[fichier](corps.toString());
+      res.writeHead(200, { 'content-type': TYPES[extname(fichier)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(corps);
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise((ok) => serveur.listen(0, ok));
+  const origine = `http://localhost:${serveur.address().port}`;
+  return { origine, url: `${origine}/placard/`, remplacer, fermer: () => { serveur.closeAllConnections(); serveur.close(); } };
+}
+
+export const lancer = () => chromium.launch();
+
+export async function ouvrir(navigateur, url, { heure = '2027-06-30T10:00:00', etat, ...options } = {}) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris', locale: 'fr-FR', serviceWorkers: 'block', hasTouch: true, ...options });
+  const page = await contexte.newPage();
+  page.erreurs = [];
+  page.on('pageerror', (e) => page.erreurs.push(e.message));
+  await page.clock.install({ time: new Date(`${heure}+02:00`) });
+  await page.goto(url);
+  await page.locator('#vue > *').first().waitFor();
+  if (etat) {
+    await remplir(page, etat);
+    await page.reload();
+    await page.locator('#vue > *').first().waitFor();
+  }
+  return page;
+}
+
+export const remplir = (page, etat) => page.evaluate(async (e) => (await import('./js/stockage.js')).remplacerTout(e), etat);
+export const lire = (page) => page.evaluate(async () => {
+  const e = await (await import('./js/stockage.js')).lireEtat('2000-01-01');
+  return { ...e, tasses: e.tasses.map((t) => ({ ...t, photo: t.photo && { type: t.photo.type, taille: t.photo.size } })) };
+});
+export const recharger = async (page) => { await page.reload(); await page.locator('#vue > *').first().waitFor(); };
+export const etagere = (page, titre) => page.locator('section.etagere', { has: page.getByRole('heading', { name: titre }) });
