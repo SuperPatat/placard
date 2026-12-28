@@ -67,7 +67,7 @@ button:active, .bouton:active { transform: translateY(1px); }
 .retour { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--jaune); font-weight: 600; align-self: flex-start; margin-left: -6px; }
 .large { width: 100%; min-height: 54px; }
 .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
-.boutons > * { flex: 1 1 160px; }
+.boutons > * { flex: 1 1 200px; }
 .fichier { position: relative; cursor: pointer; }
 .fichier input { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 0; cursor: pointer; }
 .fichier:focus-within { outline: 3px solid var(--jaune); outline-offset: 3px; }
@@ -86,3 +86,28 @@ input[type=text], input[type=date], textarea { min-height: 48px; width: 100%; mi
 .oublie { gap: 10px !important; }
 .oublie > div { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .partie { display: flex; flex-direction: column; gap: 12px; }
+
+.onglets { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 16px; background: var(--encre); }
+.onglets button { min-height: 46px; border: 0; border-radius: 12px; }
+.onglets button[aria-pressed=true] { background: var(--jaune); color: var(--encre); }
+.periode { display: flex; align-items: center; justify-content: space-between; margin: -4px 0; font-weight: 600; }
+.periode button { width: 48px; padding: 0; border: 0; color: var(--jaune); font-size: 20px; }
+.periode button:disabled { color: #57837F; cursor: default; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 7px; }
+.mini .photo { border-radius: 6px; }
+.mini:not(.sortie) .photo { background: var(--ombre); color: #4E8585; }
+.mini:not(.sortie) img { filter: grayscale(1); opacity: .22; }
+.barres { height: 126px; margin-top: 8px; display: flex; align-items: flex-end; gap: 8px; }
+.barres li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; font-size: 14px; white-space: nowrap; }
+.barre { width: 100%; min-height: 2px; background: var(--jaune); border-radius: 4px 4px 0 0; }
+.valeur { font-weight: 600; font-size: 15px; }
+.top { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+.top li { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; }
+.top .photo { border-radius: 6px; }
+.top a { min-height: 44px; display: flex; align-items: center; text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+.tri { padding-top: calc(28px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 28px; }
+.tri > header, .retirees { padding: 0 20px; display: flex; flex-direction: column; gap: 6px; }
+.candidate { padding: 0 20px; display: grid; grid-template-columns: 116px 1fr; gap: 16px; align-items: end; border-bottom: 12px solid var(--bois); }
+.candidate > div { padding-bottom: 12px; min-width: 0; overflow-wrap: anywhere; }
+.candidate p { font-size: 16px; }
+.tri .choix { padding: 0 20px; grid-template-columns: 1fr 1fr; }
