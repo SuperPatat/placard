@@ -2,8 +2,11 @@ import { jourLocal } from './dates.js';
 import { ecrire, lireEtat } from './stockage.js';
 import { h } from './dom.js';
 import * as accueil from './vues/accueil.js';
+import * as ajout from './vues/ajout.js';
+import * as fiche from './vues/fiche.js';
 
-const VUES = { placard: accueil };
+const VUES = { placard: accueil, ajout, tasse: fiche };
+const ONGLETS = ['stats', 'tri'];
 const vue = document.getElementById('vue');
 const zoneMessage = document.getElementById('message');
 let jourAffiche, minuterie, dernierThe = {};
@@ -60,7 +63,7 @@ const app = {
     jourAffiche = app.jour();
     document.body.dataset.vue = actif;
     for (const a of document.querySelectorAll('#menu a')) {
-      if (a.hash === `#${actif}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.hash === `#${ONGLETS.includes(actif) ? actif : 'placard'}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
     const y = scrollY;
     vue.replaceChildren();

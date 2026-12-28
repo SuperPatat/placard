@@ -61,3 +61,28 @@ button:active, .bouton:active { transform: translateY(1px); }
 .vide { min-height: 70dvh; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
 .vide > .icone { width: 120px; height: 120px; color: var(--jaune); }
 .vide .bouton { margin-top: 6px; }
+
+.page { padding: calc(18px + env(safe-area-inset-top)) 20px 0; display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+.page > form { display: flex; flex-direction: column; gap: 18px; }
+.retour { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--jaune); font-weight: 600; align-self: flex-start; margin-left: -6px; }
+.large { width: 100%; min-height: 54px; }
+.boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+.boutons > * { flex: 1 1 160px; }
+.fichier { position: relative; cursor: pointer; }
+.fichier input { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.fichier:focus-within { outline: 3px solid var(--jaune); outline-offset: 3px; }
+input[type=text], input[type=date], textarea { min-height: 48px; width: 100%; min-width: 0; padding: 0 14px; border: 2px solid #6FA09B; border-radius: 12px; background: var(--encre); color: var(--clair); color-scheme: dark; font: inherit; }
+::placeholder { color: #9DBBB5; opacity: 1; }
+.champ { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.champ input, .champ textarea { font-weight: 400; }
+.brouillons, .dates { display: flex; flex-direction: column; gap: 12px; }
+.brouillon { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; }
+.brouillon .photo, .portrait .photo { border-radius: 8px; }
+.brouillon button, .dates button { padding: 0 10px; min-height: 44px; border: 0; color: var(--jaune); }
+.portrait { width: 210px; align-self: center; }
+.fiche > .fichier { align-self: center; }
+.dates { gap: 0; }
+.dates li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; border-bottom: 1px solid var(--ombre); }
+.oublie { gap: 10px !important; }
+.oublie > div { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.partie { display: flex; flex-direction: column; gap: 12px; }
