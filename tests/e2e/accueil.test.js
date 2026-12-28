@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { servir, lancer, ouvrir, lire, recharger, etagere } from './aides.js';
+import { servir, lancer, ouvrir, lire, recharger, etagere, attendre } from './aides.js';
 import { tasse, sortie, etat } from '../unit/aides.js';
 
 let site, nav;
@@ -44,7 +44,7 @@ test('un double appui ne compte qu’un thé, deux thés espacés en comptent de
   assert.equal((await lire(page)).sorties.length, 4);
   await page.clock.fastForward(3000);
   await noter(page, 'Rouge').click();
-  await page.waitForFunction(async () => (await (await import('./js/stockage.js')).lireEtat('2000-01-01')).sorties.length === 5);
+  await attendre(async () => (await lire(page)).sorties.length === 5, '5 sorties');
 });
 test('« Une autre » refuse la tasse pour la journée', async () => {
   const page = await ouvrir(nav, site.url, { etat: trois() });

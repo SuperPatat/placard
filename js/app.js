@@ -88,3 +88,5 @@ try {
   console.error(e);
   vue.replaceChildren(h('p', { class: 'vide' }, 'Le placard ne s’ouvre pas dans ce navigateur. Essaie avec Chrome, hors navigation privée.'));
 }
+
+navigator.serviceWorker?.register('sw.js').then((r) => r.update()).catch((e) => console.warn(e));

@@ -48,4 +48,12 @@ export const lire = (page) => page.evaluate(async () => {
   return { ...e, tasses: e.tasses.map((t) => ({ ...t, photo: t.photo && { type: t.photo.type, taille: t.photo.size } })) };
 });
 export const recharger = async (page) => { await page.reload(); await page.locator('#vue > *').first().waitFor(); };
+/** Attend qu'une condition asynchrone devienne vraie (waitForFunction n'attend pas les promesses de façon fiable). */
+export async function attendre(condition, quoi, delai = 10000) {
+  const fin = Date.now() + delai;
+  while (!await condition()) {
+    if (Date.now() > fin) throw new Error(`Toujours pas : ${quoi}`);
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+}
 export const etagere = (page, titre) => page.locator('section.etagere', { has: page.getByRole('heading', { name: titre }) });
