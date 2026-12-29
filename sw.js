@@ -1,5 +1,5 @@
 // À changer à chaque mise en ligne : c'est ce qui fait arriver la nouvelle version sur les téléphones.
-const VERSION = '1';
+const VERSION = '2';
 const CACHE = `placard-${VERSION}`;
 const FICHIERS = [
   './', 'manifest.webmanifest', 'css/style.css', 'fonts/gabarito.woff2',

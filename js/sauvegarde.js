@@ -1,7 +1,9 @@
+import { ajouterJours } from './dates.js';
 import { presentes } from './regles.js';
 
 export class FichierInvalide extends Error {}
 
+export const TAILLE_MAX = 100 * 1024 * 1024;
 export const nomFichier = (jour) => `placard-${jour}.txt`;
 
 async function photoVersTexte(blob) {
@@ -27,7 +29,8 @@ function texteVersPhoto(photo) {
 }
 
 const estTexte = (x) => typeof x === 'string' && x !== '';
-const estJour = (x) => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x);
+// Un 31 février change de jour quand on le recalcule.
+const estJour = (x) => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x) && ajouterJours(x, 0) === x;
 
 export async function exporter(etat, { jour, sansHistorique = false, motAccueil = '' }) {
   const tasses = [];
@@ -67,7 +70,7 @@ export async function importer(texte, jour) {
     exiger(estTexte(x?.id) && ids.has(x.tasseId) && estJour(x.jour));
     return { id: x.id, tasseId: x.tasseId, jour: x.jour };
   });
-  const motAccueil = typeof f.motAccueil === 'string' ? f.motAccueil : '';
+  const motAccueil = typeof f.motAccueil === 'string' ? f.motAccueil.slice(0, 600) : '';
   return {
     exporteLe: f.exporteLe, tasses, sorties: lignes(f.sorties), refus: lignes(f.refus),
     meta: { proposition: null, derniereSauvegarde: jour, premierJour: jour, motAccueil, accueilVu: !motAccueil },

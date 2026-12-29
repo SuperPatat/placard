@@ -93,7 +93,7 @@ const app = {
 
   rafraichir() {
     const [nom, param] = location.hash.slice(1).split('/');
-    const actif = VUES[nom] ? nom : 'placard';
+    const actif = Object.hasOwn(VUES, nom) ? nom : 'placard';
     jourAffiche = app.jour();
     document.body.dataset.vue = actif;
     for (const a of document.querySelectorAll('#menu a')) {

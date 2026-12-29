@@ -3,7 +3,8 @@ export function h(balise, attributs = {}, ...enfants) {
   const el = document.createElement(balise);
   for (const [nom, valeur] of Object.entries(attributs)) {
     if (valeur === false || valeur === null || valeur === undefined) continue;
-    if (nom.startsWith('on')) el.addEventListener(nom.slice(2), valeur);
+    if (nom === 'style') el.style.cssText = valeur; // setAttribute serait bloqué par la politique de sécurité
+    else if (nom.startsWith('on')) el.addEventListener(nom.slice(2), valeur);
     else el.setAttribute(nom, valeur === true ? '' : valeur);
   }
   el.append(...enfants.flat().filter((e) => e !== null && e !== undefined && e !== false));

@@ -1,4 +1,4 @@
-import { exporter, FichierInvalide, importer, nomFichier } from '../sauvegarde.js';
+import { exporter, FichierInvalide, importer, nomFichier, TAILLE_MAX } from '../sauvegarde.js';
 import { presentes } from '../regles.js';
 import { enLettres, h, pluriel } from '../dom.js';
 import { retour } from './ajout.js';
@@ -51,6 +51,7 @@ export function afficher(racine, app) {
     const [fichier] = e.target.files;
     e.target.value = '';
     if (!fichier) return;
+    if (fichier.size > TAILLE_MAX) { app.message('Ce fichier est trop gros pour être une sauvegarde du placard.'); return; }
     let nouvel;
     try { nouvel = await importer(await fichier.text(), app.jour()); } catch (erreur) {
       app.message(erreur instanceof FichierInvalide ? erreur.message : 'Ce fichier est illisible.');
