@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { servir, lancer, ouvrir, lire, recharger, etagere, taper } from './aides.js';
+import { servir, lancer, ouvrir, lire, recharger, etagere, taper, ajouterPhotos } from './aides.js';
 import { tasse, sortie, etat } from '../unit/aides.js';
 
 let site, nav;
@@ -14,7 +14,7 @@ test('ajouter une tasse fait passer le compteur de 31 à 32', async () => {
   const page = await ouvrir(nav, site.url, { etat: etat({ tasses: [...Array(31)].map((_, i) => tasse(`T${i}`)), sorties: [...Array(31)].map((_, i) => sortie(`T${i}`, '2027-06-29')) }) });
   await compteur(page, '31 tasses');
   await taper(page.getByRole('link', { name: 'Ajouter' }));
-  await page.getByLabel('Choisir des photos').setInputFiles(img('grande.jpg'));
+  await ajouterPhotos(page, 'Choisir des photos', img('grande.jpg'));
   await page.getByLabel('Nom de la tasse 1').fill('Toute neuve');
   await taper(page.getByRole('button', { name: 'Ranger dans le placard' }));
   await compteur(page, '32 tasses');
@@ -28,7 +28,7 @@ test('ajouter une tasse fait passer le compteur de 31 à 32', async () => {
 });
 test('une photo illisible n’arrête pas les autres et est nommée', async () => {
   const page = await ouvrir(nav, `${site.url}#ajout`);
-  await page.getByLabel('Choisir des photos').setInputFiles([img('grande.jpg'), img('IMG_2.heic'), img('tournee.jpg')]);
+  await ajouterPhotos(page, 'Choisir des photos', [img('grande.jpg'), img('IMG_2.heic'), img('tournee.jpg')], 2);
   await page.getByText('IMG_2.heic').waitFor();
   await page.getByLabel('Nom de la tasse 2').waitFor();
   assert.equal(await page.getByLabel(/Nom de la tasse/).count(), 2);
@@ -38,7 +38,7 @@ test('une photo illisible n’arrête pas les autres et est nommée', async () =
 });
 test('une photo prise de côté est redressée', async () => {
   const page = await ouvrir(nav, `${site.url}#ajout`);
-  await page.getByLabel('Choisir des photos').setInputFiles(img('tournee.jpg'));
+  await ajouterPhotos(page, 'Choisir des photos', img('tournee.jpg'));
   const image = page.locator('.brouillon img');
   await image.waitFor();
   const [haut, bas, taille] = await image.evaluate(async (i) => {
@@ -53,7 +53,7 @@ test('une photo prise de côté est redressée', async () => {
 });
 test('une photo ajoutée par erreur peut être enlevée avant de ranger', async () => {
   const page = await ouvrir(nav, `${site.url}#ajout`);
-  await page.getByLabel('Choisir des photos').setInputFiles([img('grande.jpg'), img('tournee.jpg')]);
+  await ajouterPhotos(page, 'Choisir des photos', [img('grande.jpg'), img('tournee.jpg')]);
   await page.getByLabel('Nom de la tasse 2').fill('Gardée');
   await taper(page.getByRole('button', { name: 'Enlever la photo 1' }));
   assert.equal(await page.getByLabel('Nom de la tasse 1').inputValue(), 'Gardée');
@@ -89,7 +89,7 @@ test('la fiche refuse un thé dans le futur', async () => {
 });
 test('changer la photo depuis la fiche', async () => {
   const page = await fiche('Bleue');
-  await page.getByLabel('Changer la photo').setInputFiles(img('grande.jpg'));
+  await ajouterPhotos(page, 'Changer la photo', img('grande.jpg'));
   await page.locator('.fiche .photo img').waitFor();
   assert.equal((await lire(page)).tasses.find((t) => t.id === 'Bleue').photo.type, 'image/jpeg');
 });

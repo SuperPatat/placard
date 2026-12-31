@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { servir, lancer, ouvrir, lire, taper } from './aides.js';
+import { servir, lancer, ouvrir, lire, taper, ajouterPhotos } from './aides.js';
 import { tasse, etat } from '../unit/aides.js';
 
 let site, nav;
@@ -73,7 +73,7 @@ test('dates impossibles et fichier démesuré sont refusés', async () => {
 });
 test('la position GPS et la marque du téléphone ne restent pas dans la photo', async () => {
   const page = await ouvrir(nav, `${site.url}#ajout`);
-  await page.getByLabel('Choisir des photos').setInputFiles(fileURLToPath(new URL('./images/gps.jpg', import.meta.url)));
+  await ajouterPhotos(page, 'Choisir des photos', fileURLToPath(new URL('./images/gps.jpg', import.meta.url)));
   await page.locator('.brouillon img').waitFor();
   await taper(page.getByRole('button', { name: 'Ranger dans le placard' }));
   await page.locator('.compteur').waitFor();

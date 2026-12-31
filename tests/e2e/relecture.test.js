@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { servir, lancer, ouvrir, lire, taper, doubleAppui, attendre } from './aides.js';
+import { servir, lancer, ouvrir, lire, taper, doubleAppui, attendre, ajouterPhotos } from './aides.js';
 import { tasse, sortie, refus, etat } from '../unit/aides.js';
 
 let site, nav;
@@ -61,7 +61,7 @@ const exporter = (page, options) => page.evaluate(async (o) => {
 }, options);
 test('remplacer le placard dit ce qui sera perdu et peut être annulé', async () => {
   const page = await ouvrirFiche({ etat: six() });
-  await page.getByLabel('Changer la photo').setInputFiles(grande);
+  await ajouterPhotos(page, 'Changer la photo', grande);
   await page.getByText('Photo changée.').waitFor();
   const avant = await lire(page);
   const cadeau = await exporter(page, { jour: '2027-02-14', sansHistorique: true });
@@ -92,7 +92,7 @@ test('un nom saisi survit à « Retirer du placard »', async () => {
 test('nom et photo changés en même temps sont gardés tous les deux', async () => {
   const page = await ouvrirFiche({ etat: six() });
   await page.getByLabel('Nom', { exact: true }).fill('Azur');
-  await page.getByLabel('Changer la photo').setInputFiles(grande);
+  await ajouterPhotos(page, 'Changer la photo', grande);
   await page.getByLabel('Nom', { exact: true }).fill('Azur clair');
   await page.locator('.portrait img').waitFor();
   assert.equal(await page.getByLabel('Nom', { exact: true }).inputValue(), 'Azur clair');

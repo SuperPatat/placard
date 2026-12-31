@@ -108,7 +108,7 @@ const app = {
 
 // Après un bouton, l'écran change sous le doigt : un double appui toucherait la tasse suivante.
 document.addEventListener('click', (e) => {
-  if (!e.target.closest('#vue, #message')) return;
+  if (!e.target.closest('#vue, #message, dialog')) return;
   const instant = performance.now();
   if (instant - dernierGeste < 600) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   const bouton = e.target.closest('button');

@@ -56,6 +56,17 @@ export async function attendre(condition, quoi, delai = 10000) {
     await new Promise((ok) => setTimeout(ok, 50));
   }
 }
+/** Choisit des photos puis valide le cadrage proposé pour chacune des `n` photos lisibles. */
+export async function ajouterPhotos(page, champ, fichiers, n = [fichiers].flat().length) {
+  await page.getByLabel(champ).setInputFiles(fichiers);
+  const titre = page.locator('dialog p');
+  for (let i = 1; i <= n; i++) {
+    const avant = await titre.textContent();
+    await taper(page.getByRole('button', { name: 'Valider le cadrage' }));
+    if (i < n) await attendre(async () => (await titre.textContent().catch(() => avant)) !== avant, 'photo suivante');
+  }
+  await page.locator('dialog').waitFor({ state: 'detached' });
+}
 /** Un appui humain : assez loin du précédent pour ne pas passer pour un double appui. */
 export async function taper(cible) {
   await cible.page().clock.fastForward(700);

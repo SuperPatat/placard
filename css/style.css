@@ -129,3 +129,14 @@ button:disabled { opacity: .5; cursor: default; }
 .bienvenue button { min-height: 56px; background: var(--encre); color: #fff; border-color: var(--encre); flex-shrink: 0; }
 .bienvenue :focus-visible { outline-color: var(--encre); }
 body:has(.bienvenue) #menu { display: none; }
+
+.cadrage { width: 100%; max-width: 520px; height: 100dvh; max-height: none; margin: 0 auto; border: 0; color: var(--clair); background: var(--mur); padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+.cadrage[open] { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.cadrage::backdrop { background: var(--encre); }
+.cadrage h1 { font-size: 27px; }
+.cadre { width: min(100%, 100dvh - 292px); align-self: center; flex-shrink: 0; border-bottom: 12px solid var(--bois); }
+.cadre canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px 8px 0 0; cursor: grab; touch-action: none; }
+.cadre canvas:active { cursor: grabbing; }
+.zoom { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; }
+.zoom input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--jaune); }
+.cadrage .choix { margin-top: 0; grid-template-columns: 1fr 1fr; }

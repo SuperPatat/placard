@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { servir, lancer, ouvrir, lire, recharger, etagere, taper } from './aides.js';
+import { servir, lancer, ouvrir, lire, recharger, etagere, taper, ajouterPhotos } from './aides.js';
 import { tasse, sortie, refus, etat } from '../unit/aides.js';
 
 let site, nav;
@@ -20,7 +20,7 @@ const fichier = (texte) => ({ name: 'x.txt', mimeType: 'text/plain', buffer: Buf
 test('sauvegarder puis restaurer ailleurs rend le même placard', async () => {
   const page = await ouvrir(nav, site.url, { etat: plein() });
   await page.goto(`${site.url}#tasse/Bleue`);
-  await page.getByLabel('Changer la photo').setInputFiles(grande);
+  await ajouterPhotos(page, 'Changer la photo', grande);
   await page.locator('.fiche .photo img').waitFor();
   await page.goto(`${site.url}#placard`);
   await taper(page.getByRole('link', { name: 'Sauvegarde', exact: true }));

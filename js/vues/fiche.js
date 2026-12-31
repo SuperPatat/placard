@@ -1,8 +1,8 @@
 import { ajouterJours } from '../dates.js';
 import { estPresente, nettoyerNom, remettre, retirer } from '../regles.js';
-import { preparerPhoto } from '../photos.js';
 import { enLettres, h, image, pluriel } from '../dom.js';
 import { champPhoto, retour } from './ajout.js';
+import { cadrerPhotos, messageIllisible } from './cadrage.js';
 
 const PREMIERES = 10;
 
@@ -37,10 +37,10 @@ export function afficher(racine, app, id) {
     if (nom !== courante().nom) changer(() => ({ nom }), 'Nom enregistré.', () => {});
   }
   const portrait = h('div', { class: 'portrait' }, image(tasse));
-  async function changerPhoto([fichier]) {
-    let photo;
-    try { photo = await preparerPhoto(fichier); } catch { app.message(`Illisible : ${fichier.name}. Essaie avec une photo JPEG.`); return; }
-    changer(() => ({ photo }), 'Photo changée.', () => portrait.replaceChildren(image(courante())));
+  async function changerPhoto(fichiers) {
+    const { photos: [photo], illisibles } = await cadrerPhotos(fichiers);
+    if (illisibles.length) app.message(messageIllisible(illisibles));
+    if (photo) changer(() => ({ photo }), 'Photo changée.', () => portrait.replaceChildren(image(courante())));
   }
   const deplacer = (action, texte) => changer((t) => ({ presences: action(t, app.jour()).presences }), texte);
   function ajouter(e) {
